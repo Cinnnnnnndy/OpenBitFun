@@ -1,0 +1,146 @@
+{
+  "version": "1.0.0",
+  "description": "OpenBitFun Design System (@openbitfun/ui) 高频 React/TSX 消费陷阱库（编译与 TS 合法但违背设计系统契约或视觉必错）",
+  "items": [
+    {
+      "id": "wrong-package-entrypoint",
+      "title": "从主入口误导专属子包组件",
+      "severity": "error",
+      "scopes": ["global"],
+      "ruleRef": "OBF01",
+      "bad": "import { MobileButton, AmbientToolCard } from \"@openbitfun/ui\";",
+      "good": "import { MobileButton } from \"@openbitfun/ui/mobile\"; import { AmbientToolCard } from \"@openbitfun/ui/flow-chat\";",
+      "why": "FlowChat、Mobile 与 Brand 组件按独立入口打包发布（支持按需 tree-shaking 与移动端样式隔离）。"
+    },
+    {
+      "id": "hallucinated-ui-export",
+      "title": "凭记忆编造不存在的 @openbitfun/ui* 组件导出名",
+      "severity": "error",
+      "scopes": ["global"],
+      "ruleRef": "OBF02",
+      "bad": "import { PrimaryButton, SideSheet } from \"@openbitfun/ui\";",
+      "good": "使用本任务包组件列表或 ai/catalog.json entryExports 中的真实导出符号（如 Button、Sheet）",
+      "why": "编造导出名虽可能在部分场景下逃过未校验的代码片段草稿，但在打包构建期会直接失败。"
+    },
+    {
+      "id": "invalid-component-prop-enum",
+      "title": "传入不在组件枚举白名单中的 prop 字符串",
+      "severity": "error",
+      "scopes": ["global"],
+      "ruleRef": "OBF03",
+      "bad": "<Button variant=\"ghost\" size=\"xl\">Save</Button>",
+      "good": "<Button variant=\"outline\" size=\"md\">Save</Button>",
+      "why": "组件样式映射依赖受控变体枚举，非法枚举值会导致样式回退或失控。"
+    },
+    {
+      "id": "redundant-default-prop",
+      "title": "显式传递与默认值完全一致的冗余 prop",
+      "severity": "warning",
+      "scopes": ["global"],
+      "ruleRef": "OBF04",
+      "bad": "<Button labelBehavior=\"overflow\">Continue</Button>",
+      "good": "<Button>Continue</Button>",
+      "why": "冗余传递默认 prop 会增加 JSX 噪音并在主题/默认策略演进时产生不必要的显式覆盖。"
+    },
+    {
+      "id": "raw-color-in-component",
+      "title": "在组件样式或 JSX style 中硬编码原始颜色",
+      "severity": "error",
+      "scopes": ["global"],
+      "ruleRef": "OBF05",
+      "bad": "<div style={{ color: \"#101a27\", background: \"rgba(0,0,0,0.05)\" }} />",
+      "good": "<div style={{ color: \"var(--openbitfun-color-content-primary)\", background: \"var(--openbitfun-color-surface-subtle)\" }} />",
+      "why": "@openbitfun/ui 保持主题无关，硬编码色值会破坏 light / dark / highContrastLight / highContrastDark 四套主题切换。"
+    },
+    {
+      "id": "unknown-openbitfun-token",
+      "title": "引用不存在的 --openbitfun-* CSS 变量",
+      "severity": "error",
+      "scopes": ["global"],
+      "ruleRef": "OBF06",
+      "bad": "color: var(--openbitfun-color-text-main);",
+      "good": "核对 ai/catalog.json cssVariables（如 var(--openbitfun-color-content-primary)）",
+      "why": "CSS 变量未定义时不会触发 TS 编译错误，但会导致运行时样式静默失效。"
+    },
+    {
+      "id": "reference-color-not-runtime",
+      "title": "在运行时样式中引用参考色阶 ref.color.* / --openbitfun-ref-*",
+      "severity": "error",
+      "scopes": ["global"],
+      "ruleRef": "OBF07",
+      "bad": "color: var(--openbitfun-ref-color-blue-500);",
+      "good": "使用语义角色变量 var(--openbitfun-color-accent-default) 等（ref.color.* 仅用于 authoring 工具）",
+      "why": "OpenBitFun 两层色彩模型中 reference 调色板不生成运行时 CSS 变量，禁止作为组件样式契约。"
+    },
+    {
+      "id": "use-overflow-text-not-ellipsis",
+      "title": "单行非编辑标签禁止手写 ellipsis 或二次包裹 OverflowText",
+      "severity": "warning",
+      "scopes": ["global", "core-layout-nav"],
+      "ruleRef": "OBF08",
+      "bad": "<span style={{ textOverflow: \"ellipsis\", overflow: \"hidden\" }}>{name}</span>",
+      "good": "<OverflowText>{name}</OverflowText>（标准 Button/Menu/Card 槽位已内置 OverflowText，勿二次包裹）",
+      "why": "OverflowText 统一处理渐隐截断、交互跑马灯、RTL 与无障碍完整文本及自动悬浮 Tooltip。"
+    },
+    {
+      "id": "overflow-trigger-scope",
+      "title": "data-overflow-trigger 只能挂在单个控件或单行，禁止挂整张列表",
+      "severity": "error",
+      "scopes": ["core-layout-nav"],
+      "ruleRef": "OBF09",
+      "bad": "<ul data-overflow-trigger><li><OverflowText>{item}</OverflowText></li></ul>",
+      "good": "<li><button data-overflow-trigger><OverflowText>{item}</OverflowText></button></li>（图标与角标放 OverflowText 外部）",
+      "why": "挂在整张列表上会导致悬停任意处触发全列表跑马灯，图标放内部会随文本一起滚动。"
+    },
+    {
+      "id": "no-press-scale-motion",
+      "title": "严禁给桌面端或移动端控件 :active 加缩放动效",
+      "severity": "warning",
+      "scopes": ["global", "core-layout-nav", "mobile-ui"],
+      "ruleRef": "OBF11",
+      "bad": ".my-btn:active { transform: scale(0.96); }",
+      "good": "仅通过语义表面色、边框、内容色与透明度变化表达 hover / pressed 状态，保持静息几何尺寸",
+      "why": "OpenBitFun 交互契约明确禁止控件按压缩放，避免高密度界面产生抖动感。"
+    },
+    {
+      "id": "button-variant-role-semantics",
+      "title": "Button 变体语义边界与禁用态保留原则",
+      "severity": "error",
+      "scopes": ["core-layout-nav", "forms-inputs"],
+      "ruleRef": null,
+      "bad": "用 fill 当 primary 别名；禁用主按钮时把 variant 改成 outline",
+      "good": "主确认用 primary，旁侧取消/放弃用 fill，工具栏常规用 outline，破坏操作用 tone=\"danger\"；disabled/loading 保留原 variant",
+      "why": "fill 是低强调中性面，非 primary 别名；切换 variant 会破坏动作层级稳定性。"
+    },
+    {
+      "id": "overlay-portal-and-occlusion",
+      "title": "浮动层 Portal、ownerRef、原生 Webview 遮挡标记与 MenuList 规范",
+      "severity": "error",
+      "scopes": ["feedback-overlays"],
+      "ruleRef": null,
+      "bad": "自定义弹层不加遮挡属性；在自定义滚动容器内手写 MenuItem margin 调间距",
+      "good": "Portal 退场动画期间保持 open，子/坐标浮层传 ownerRef；自定义浮层加 data-openbitfun-native-webview-occlusion；菜单行外包 MenuList",
+      "why": "原生宿主依赖遮挡标记临时隐藏重叠子视图，MenuList 统一消费 overlay.menu.rowGap。"
+    },
+    {
+      "id": "flow-chat-attention-and-adapter-boundary",
+      "title": "FlowChat 卡片注意力分级与包边界隔离",
+      "severity": "error",
+      "scopes": ["flow-chat"],
+      "ruleRef": null,
+      "bad": "在 @openbitfun/ui/flow-chat 中引入产品 store/router/i18n；所有工具都用 ProminentToolCard",
+      "good": "常规工具迹用 AmbientToolCard，关键决策/Diff/部署用 ProminentToolCard；业务解析与状态由宿主通过语义槽位传入",
+      "why": "保持设计系统零业务耦合，并维持对话流信息信噪比。"
+    },
+    {
+      "id": "mobile-css-and-touch-wrapping",
+      "title": "移动端必须引入 @openbitfun/ui/mobile.css 且保持多行可读",
+      "severity": "warning",
+      "scopes": ["mobile-ui"],
+      "ruleRef": "OBF10",
+      "bad": "仅导入 @openbitfun/ui/styles.css 就渲染 MobileButton；在触屏端仅靠 marquee 展示关键文本",
+      "good": "同步导入 import \"@openbitfun/ui/mobile.css\"; 移动端 Sheet/标题与行描述允许自然换行",
+      "why": "Mobile 组件样式独立打包在 mobile.css；触屏端不存在稳定的 hover 触发方式。"
+    }
+  ]
+}

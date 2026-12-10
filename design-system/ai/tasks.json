@@ -1,0 +1,133 @@
+{
+  "version": "1.0.0",
+  "description": "OpenBitFun Design System AI 任务包配置（全覆盖 @openbitfun/ui/registry 8 大 category 138 组件）",
+  "tasks": [
+    {
+      "id": "core-layout-nav",
+      "title": "基础原语、按钮操作与导航布局",
+      "whenToUse": "页面外壳 ThemeRoot、分屏 SplitView、文本溢出 OverflowText、图标 Icon、按钮 Action、选项卡/导航面板/工具栏（primitive / action / navigation）",
+      "keywords": ["ThemeRoot", "Button", "IconButton", "Icon", "SplitView", "OverflowText", "Card", "Menu", "TabGroup", "Toolbar", "NavigationPanel"],
+      "entryImport": "@openbitfun/ui",
+      "styleImports": ["@openbitfun/theme-openbitfun/default.css", "@openbitfun/ui/styles.css"],
+      "categories": ["primitive", "action", "navigation"],
+      "gotchaScopes": ["core-layout-nav"],
+      "goldExample": "import \"@openbitfun/theme-openbitfun/default.css\";\nimport \"@openbitfun/ui/styles.css\";\nimport { Button, Card, OverflowText, ThemeRoot, Toolbar } from \"@openbitfun/ui\";\n\nexport function WorkspaceHeader({ title }: { title: string }) {\n  return (\n    <ThemeRoot colorScheme=\"dark\" density=\"comfortable\">\n      <Toolbar>\n        <OverflowText>{title}</OverflowText>\n        <Button variant=\"fill\" size=\"sm\">Cancel</Button>\n        <Button variant=\"primary\" size=\"sm\">Apply</Button>\n      </Toolbar>\n    </ThemeRoot>\n  );\n}",
+      "domainRules": [
+        "根容器使用 <ThemeRoot colorScheme=\"light|dark|highContrastLight|highContrastDark\" density=\"comfortable|compact\">，消费端仅引入主题 CSS + @openbitfun/ui/styles.css。",
+        "Button 角色分工：主动作 variant=\"primary\"，旁侧取消 variant=\"fill\"（非 primary 别名），常规工具栏 variant=\"outline\"，危险动作 tone=\"danger\"；disabled/loading 保留原 variant。",
+        "SplitView 主区绝对定位输入/工具条放 SplitViewPrimaryDock 内并保持足够 minLeftSize；单行截断用 OverflowText，标准按钮/菜单/导航槽位已内置 OverflowText 勿二次包裹。",
+        "MenuList 包裹动态列表中的 MenuItem 以统一应用 overlay.menu.rowGap，不要在单个消费方加 margin。"
+      ],
+      "qualityBars": [
+        "四套主题（light / dark / highContrastLight / highContrastDark）下无硬编码颜色、对比度清晰",
+        "所有单行动态文本无原始 text-overflow: ellipsis 截断，且无 :active scale() 缩放动效",
+        "通过 node tooling/ai-harness/validate-ui-code.mjs 0 Error 0 Warning"
+      ]
+    },
+    {
+      "id": "forms-inputs",
+      "title": "表单字段、输入与选择器",
+      "whenToUse": "表单分组 Field/FieldGroup、文本/数字输入、SearchField、Select/Combobox/MultiSelect、Checkbox/Radio/Switch、SegmentedControl（form）",
+      "keywords": ["Field", "FieldGroup", "Input", "Textarea", "NumberInput", "SearchField", "Select", "Combobox", "MultiSelect", "Checkbox", "Radio", "Switch", "SegmentedControl"],
+      "entryImport": "@openbitfun/ui",
+      "styleImports": ["@openbitfun/theme-openbitfun/default.css", "@openbitfun/ui/styles.css"],
+      "categories": ["form"],
+      "gotchaScopes": ["forms-inputs"],
+      "goldExample": "import { Button, Field, FieldGroup, Input, Select, Switch } from \"@openbitfun/ui\";\n\nexport function ModelConfigForm() {\n  return (\n    <FieldGroup>\n      <Field label=\"Model ID\" required>\n        <Input placeholder=\"gpt-5\" />\n      </Field>\n      <Field label=\"Provider\">\n        <Select options={[{ value: \"openai\", label: \"OpenAI\" }]} />\n      </Field>\n      <Switch label=\"Stream responses\" />\n      <Button variant=\"primary\">Save</Button>\n    </FieldGroup>\n  );\n}",
+      "domainRules": [
+        "表单项统一用 Field + FieldGroup 组织标签、必填、辅助说明与错误反馈，避免手写裸 label/error 间距。",
+        "可编辑输入框（Input / Textarea / NumberInput）与保留后缀的结构化路径不要套用 OverflowText 跑马灯。",
+        "Select / Combobox / MultiSelect 下拉浮层依赖 document overlay coordinator 与原生遮挡标记，自定义触发器不要阻断 Portal 归属。"
+      ],
+      "qualityBars": [
+        "所有表单组件从 @openbitfun/ui 导入，props 枚举严格命中白名单",
+        "错误态、禁用态与焦点环在深浅及高对比度主题下清晰可见",
+        "通过 node tooling/ai-harness/validate-ui-code.mjs 0 Error 0 Warning"
+      ]
+    },
+    {
+      "id": "feedback-overlays",
+      "title": "弹窗、抽屉、状态反馈与语音面板",
+      "whenToUse": "Alert、Dialog/Sheet/ConfirmDialog、Tooltip、StatusPill、Spinner/LoadingState、Empty、VoiceCallPanel（feedback）",
+      "keywords": ["Alert", "Dialog", "Sheet", "ConfirmDialog", "Tooltip", "StatusPill", "Spinner", "LoadingState", "Empty", "VoiceCallPanel"],
+      "entryImport": "@openbitfun/ui",
+      "styleImports": ["@openbitfun/theme-openbitfun/default.css", "@openbitfun/ui/styles.css"],
+      "categories": ["feedback"],
+      "gotchaScopes": ["feedback-overlays"],
+      "goldExample": "import { Button, ConfirmDialog, StatusPill } from \"@openbitfun/ui\";\n\nexport function DeleteConfirm({ open, onClose }: { open: boolean; onClose: () => void }) {\n  return (\n    <ConfirmDialog\n      open={open}\n      title=\"Delete workspace?\"\n      tone=\"danger\"\n      onCancel={onClose}\n      onConfirm={onClose}\n    />\n  );\n}",
+      "domainRules": [
+        "Dialog / Sheet / ConfirmDialog / Tooltip 统一走 Portal 与 document overlay coordinator：退场动画期间保留 open，兄弟/子浮层传递 ownerRef。",
+        "自定义浮动容器必须声明 data-openbitfun-native-webview-occlusion，确保原生宿主可隐藏重叠 WebView。",
+        "VoiceCallPanel 为自包含紧凑语音通话面板（480×680 契约，80% 深底），应挂载在透明宿主壳内以免双重叠加不透明度，音频采样由宿主通过 readAudio 注入。"
+      ],
+      "qualityBars": [
+        "弹窗聚焦陷阱、inert 状态与 Esc 关闭由同一 owner 管理，无多层孤立遮罩",
+        "确认破坏性操作按钮使用 tone=\"danger\"，取消按钮使用 fill",
+        "通过 node tooling/ai-harness/validate-ui-code.mjs 0 Error 0 Warning"
+      ]
+    },
+    {
+      "id": "flow-chat",
+      "title": "FlowChat 对话流、Composer 与工具卡片",
+      "whenToUse": "AI 对话流区块（ThinkingBlock / ExploreGroup / FlowGroup）、ChatComposer、AskUser 交互、52 类工具卡片（AmbientToolCard / ProminentToolCard）",
+      "keywords": ["FlowChat", "ChatComposer", "AskUser", "AmbientToolCard", "ProminentToolCard", "ThinkingBlock", "ExploreGroup", "FileDiffToolCard", "CommandToolCard", "TodoToolCard"],
+      "entryImport": "@openbitfun/ui/flow-chat",
+      "styleImports": ["@openbitfun/theme-openbitfun/default.css", "@openbitfun/ui/styles.css"],
+      "categories": ["flow-chat"],
+      "gotchaScopes": ["flow-chat"],
+      "goldExample": "import { AmbientToolCard, ChatComposer, ProminentToolCard } from \"@openbitfun/ui/flow-chat\";\n\nexport function AgentTurn() {\n  return (\n    <div>\n      <AmbientToolCard title=\"Read src/index.ts\" status=\"completed\" />\n      <ProminentToolCard title=\"Apply 2 file edits\" status=\"awaiting_confirmation\" />\n      <ChatComposer placeholder=\"Ask anything...\" />\n    </div>\n  );\n}",
+      "domainRules": [
+        "所有 FlowChat 组件与工具卡必须从 @openbitfun/ui/flow-chat 导入（不要从主入口 @openbitfun/ui 导入）。",
+        "注意力分层：常规检索/读文件/普通执行用 AmbientToolCard（保持对话流背景轻量化）；需人工决策、Diff 审查、Git/部署/风险操作用 ProminentToolCard。",
+        "设计系统零业务耦合：工具参数解析、store、i18n 文案、编辑器与宿主能力由产品适配器持有，通过语义 props 与 slots 传入组件。"
+      ],
+      "qualityBars": [
+        "卡片状态枚举（status/attention）与导出符号 100% 命中 @openbitfun/ui/flow-chat",
+        "未引入任何产品 store、路由、locale catalog 或 Tauri API",
+        "通过 node tooling/ai-harness/validate-ui-code.mjs 0 Error 0 Warning"
+      ]
+    },
+    {
+      "id": "mobile-ui",
+      "title": "移动端组件与 Bottom Sheet 交互",
+      "whenToUse": "移动 Web / 响应式小屏界面：MobileButton、MobileActionSheet、MobileSheet、MobileComposer、MobileTabBar、MobileListRow 等 32 个移动端组件",
+      "keywords": ["MobileButton", "MobileSheet", "MobileActionSheet", "MobileComposer", "MobileTabBar", "MobileListRow", "MobilePageHeader", "MobileTextField"],
+      "entryImport": "@openbitfun/ui/mobile",
+      "styleImports": ["@openbitfun/theme-openbitfun/default.css", "@openbitfun/ui/styles.css", "@openbitfun/ui/mobile.css"],
+      "categories": ["mobile"],
+      "gotchaScopes": ["mobile-ui"],
+      "goldExample": "import \"@openbitfun/theme-openbitfun/default.css\";\nimport \"@openbitfun/ui/styles.css\";\nimport \"@openbitfun/ui/mobile.css\";\nimport { ThemeRoot } from \"@openbitfun/ui\";\nimport { MobileButton, MobilePageHeader, MobileSection } from \"@openbitfun/ui/mobile\";\n\nexport function MobileSettings() {\n  return (\n    <ThemeRoot colorScheme=\"dark\" density=\"comfortable\">\n      <MobilePageHeader title=\"Settings\" />\n      <MobileSection title=\"Account\">\n        <MobileButton variant=\"primary\">Sign in</MobileButton>\n      </MobileSection>\n    </ThemeRoot>\n  );\n}",
+      "domainRules": [
+        "使用任意 Mobile* 组件时必须同时导入 @openbitfun/ui/mobile 与 @openbitfun/ui/mobile.css（ThemeRoot 仍从 @openbitfun/ui 导入）。",
+        "触屏界面保持足够点击热区，Sheet/页面标题与行描述支持自然换行，禁止把仅靠 hover 触发的 marquee 作为唯一阅读完整内容的手段。",
+        "遵循无按压缩放原则，禁止为移动端按钮/列表行添加 :active { transform: scale(...) }。"
+      ],
+      "qualityBars": [
+        "同时引入 @openbitfun/ui/mobile.css 与 @openbitfun/ui/styles.css",
+        "所有 Mobile* 组件从 @openbitfun/ui/mobile 正确导入",
+        "通过 node tooling/ai-harness/validate-ui-code.mjs 0 Error 0 Warning"
+      ]
+    },
+    {
+      "id": "brand-motion",
+      "title": "品牌标识与音频粒子动效",
+      "whenToUse": "OpenBitFun Logo（Mark / SolidMark / AppIcon）、品牌入场动效、SubagentHatch 与 VoiceParticleLogo 独立引用（brand）",
+      "keywords": ["OpenBitFunMark", "OpenBitFunSolidMark", "OpenBitFunAppIcon", "OpenBitFunBrandMotion", "SubagentHatch", "VoiceParticleLogo"],
+      "entryImport": "@openbitfun/ui/brand",
+      "styleImports": ["@openbitfun/theme-openbitfun/default.css", "@openbitfun/ui/styles.css"],
+      "categories": ["brand"],
+      "gotchaScopes": ["brand-motion"],
+      "goldExample": "import { OpenBitFunMark, VoiceParticleLogo } from \"@openbitfun/ui/brand\";\n\nexport function BrandSplash() {\n  return (\n    <div>\n      <OpenBitFunMark />\n      <VoiceParticleLogo />\n    </div>\n  );\n}",
+      "domainRules": [
+        "品牌标识、SubagentHatch 与 VoiceParticleLogo 统一从 @openbitfun/ui/brand 导入（不要和主入口混写）。",
+        "VoiceParticleLogo 在离屏、非激活或隐藏时会自动暂停 canvas 并在 prefers-reduced-motion 下渲染静止态；不传 readAudio 时保持平静待机动态。",
+        "禁止自行手绘或篡改品牌 SVG 轮廓与动画采样轮廓。"
+      ],
+      "qualityBars": [
+        "尊重 prefers-reduced-motion 降级",
+        "全部从 @openbitfun/ui/brand 正确导入",
+        "通过 node tooling/ai-harness/validate-ui-code.mjs 0 Error 0 Warning"
+      ]
+    }
+  ]
+}

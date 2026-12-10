@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "generatedBy": "design-system/tooling/ai-harness/build-ai-harness.mjs",
+  "stats": {
+    "components": 138,
+    "directExportsTotal": 252,
+    "cssVariables": 860,
+    "gotchas": 14,
+    "bundles": 6,
+    "maxSingleTaskContextBytes": 23546,
+    "maxSingleTaskBundle": "flow-chat"
+  },
+  "files": [
+    {
+      "path": "design-system/AGENTS.md",
+      "bytes": 5633
+    },
+    {
+      "path": "design-system/ai/rules.compact.md",
+      "bytes": 4264
+    },
+    {
+      "path": "design-system/ai/catalog.json",
+      "bytes": 337196
+    },
+    {
+      "path": "design-system/ai/bundles/core-layout-nav.md",
+      "bytes": 8239
+    },
+    {
+      "path": "design-system/ai/bundles/forms-inputs.md",
+      "bytes": 5869
+    },
+    {
+      "path": "design-system/ai/bundles/feedback-overlays.md",
+      "bytes": 5132
+    },
+    {
+      "path": "design-system/ai/bundles/flow-chat.md",
+      "bytes": 13649
+    },
+    {
+      "path": "design-system/ai/bundles/mobile-ui.md",
+      "bytes": 9299
+    },
+    {
+      "path": "design-system/ai/bundles/brand-motion.md",
+      "bytes": 2850
+    }
+  ]
+}
